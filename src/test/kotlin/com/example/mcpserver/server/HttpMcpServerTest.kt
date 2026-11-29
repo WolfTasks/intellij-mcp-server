@@ -30,7 +30,7 @@ class HttpMcpServerTest {
     }
 
     private val port = ServerSocket(0).use { it.localPort }
-    private val server = HttpMcpServer(fakeProject(), McpToolRegistry(listOf(EchoTool)), port, token = TOKEN)
+    private val server = HttpMcpServer(fakeProject(), McpToolRegistry(listOf(EchoTool)), port, token = TOKEN, serverVersion = "9.8.7-test")
     private val client = HttpClient.newHttpClient()
 
     @Before
@@ -64,6 +64,12 @@ class HttpMcpServerTest {
         assertEquals("2024-11-05", result["protocolVersion"]?.jsonPrimitive?.content)
         assertNotNull(result["capabilities"]?.jsonObject?.get("tools"))
         assertEquals("intellij-mcp-server", result["serverInfo"]?.jsonObject?.get("name")?.jsonPrimitive?.content)
+    }
+
+    @Test
+    fun `initialize reports the configured server version`() {
+        val result = rpc("""{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}""")["result"]!!.jsonObject
+        assertEquals("9.8.7-test", result["serverInfo"]?.jsonObject?.get("version")?.jsonPrimitive?.content)
     }
 
     @Test
