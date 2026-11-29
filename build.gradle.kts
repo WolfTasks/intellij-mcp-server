@@ -112,6 +112,8 @@ tasks.test {
     useJUnit()
     // Keep tests away from the real ~/.intellij-mcp-server.
     systemProperty("intellij.mcp.server.home", layout.buildDirectory.dir("tmp/test-mcp-home").get().asFile.absolutePath)
+    // Lets McpPluginServiceTest check the version the plugin reads from its bundled version.properties.
+    systemProperty("intellij.mcp.server.expectedVersion", project.version.toString())
 }
 
 intellijPlatform {
@@ -136,6 +138,11 @@ tasks {
 // Bundle the stdio proxy (source of truth lives in proxy/ so its Python tests run without Gradle).
 tasks.processResources {
     from("proxy/intellij_mcp_proxy.py") { into("proxy") }
+    // Plugin version for the MCP initialize response (serverInfo.version). Resolving it through the IDE's
+    // plugin manager would need API that is @ApiStatus.Internal since 2026.2 (fails verifyPlugin).
+    val pluginVersion = project.version.toString()
+    inputs.property("pluginVersion", pluginVersion)
+    filesMatching("com/example/mcpserver/version.properties") { expand("version" to pluginVersion) }
 }
 
 // Custom plugin repository descriptor (Settings -> Plugins -> Manage Plugin Repositories). Attached to the

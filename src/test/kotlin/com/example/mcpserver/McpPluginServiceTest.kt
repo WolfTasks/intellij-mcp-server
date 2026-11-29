@@ -10,6 +10,13 @@ class McpPluginServiceTest : BasePlatformTestCase() {
         assertNull(project.getService(McpPluginService::class.java).port)
     }
 
+    fun `test plugin version matches the project version from the build`() {
+        // Set by build.gradle.kts from `version`; processResources writes the same value into version.properties.
+        val expected = System.getProperty("intellij.mcp.server.expectedVersion")
+        assertNotNull("system property intellij.mcp.server.expectedVersion not set by the build", expected)
+        assertEquals(expected, McpPluginService.pluginVersion())
+    }
+
     fun `test tests never write to the real state directory`() {
         assertFalse(McpAuthStore.defaultDir().startsWith(Path.of(System.getProperty("user.home"), ".intellij-mcp-server")))
     }

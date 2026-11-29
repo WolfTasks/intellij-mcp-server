@@ -19,6 +19,7 @@ import com.intellij.openapi.diagnostic.Logger
 import com.intellij.openapi.project.Project
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import java.util.Properties
 
 class McpPluginService(private val project: Project) : Disposable {
 
@@ -34,6 +35,14 @@ class McpPluginService(private val project: Project) : Disposable {
 
         /** One store per IDE process; it serializes token creation across projects opening in parallel. */
         private val authStore by lazy { McpAuthStore() }
+
+        /** Plugin version, written into version.properties by processResources from `version` in build.gradle.kts. */
+        internal fun pluginVersion(): String =
+            runCatching {
+                McpPluginService::class.java.getResourceAsStream("version.properties")?.use { stream ->
+                    Properties().apply { load(stream) }.getProperty("version")
+                }
+            }.getOrNull()?.takeIf { it.isNotBlank() } ?: "unknown"
     }
 
     @Volatile
@@ -80,6 +89,7 @@ class McpPluginService(private val project: Project) : Disposable {
                 SymbolSearchTool(),
                 DiagnosticsTool()
             ))
+            val version = pluginVersion()
             val foreignPorts = mutableListOf<Int>()
             for (port in PORTS) {
                 val httpServer = HttpMcpServer(
@@ -87,6 +97,7 @@ class McpPluginService(private val project: Project) : Disposable {
                     serverName = "intellij-mcp-server (${project.name})",
                     token = token,
                     projectName = project.name,
+                    serverVersion = version,
                 )
                 try {
                     httpServer.start()

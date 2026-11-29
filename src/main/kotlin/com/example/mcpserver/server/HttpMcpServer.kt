@@ -21,6 +21,8 @@ class HttpMcpServer(
     token: String,
     /** Name of the served project; a client may pin it via the [PROJECT_HEADER] request header. */
     private val projectName: String = "",
+    /** Reported as `serverInfo.version` in the `initialize` response. */
+    private val serverVersion: String = "unknown",
 ) {
     companion object {
         const val PATH = "/mcp"
@@ -132,7 +134,7 @@ class HttpMcpServer(
                     put("capabilities", buildJsonObject { put("tools", JsonObject(emptyMap())) })
                     put("serverInfo", buildJsonObject {
                         put("name", serverName)
-                        put("version", "1.0.0")
+                        put("version", serverVersion)
                     })
                 }
             )
