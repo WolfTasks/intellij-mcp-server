@@ -43,7 +43,7 @@ plugins {
 val supportedSinceBuild = "243"
 
 group = "io.github.wolftasks"
-version = "1.2.4"
+version = "1.2.5"
 
 repositories {
     mavenCentral()
