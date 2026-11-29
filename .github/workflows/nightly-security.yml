@@ -169,3 +169,9 @@ jobs:
 
       - name: Submit dependency graph
         uses: gradle/actions/dependency-submission@8da46b539cd8fe6ab27ca75128919a18d757604c   # v6.4.1
+        with:
+          # The IntelliJ Platform Gradle Plugin (2.20+) auto-registers a `testUi` source set backed by the
+          # IDE Starter framework (ide-starter-squashed 243: old jackson, jsoup, netty, bouncycastle, lz4, ...).
+          # This project has no src/testUi and never runs the testUi task, so nothing of it is resolved in
+          # CI or shipped in the plugin ZIP. Excluded so Dependabot reports only dependencies actually used.
+          dependency-graph-exclude-configurations: '^testUi.*'
